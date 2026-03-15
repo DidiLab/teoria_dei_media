@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcard — Teoria dei Media</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #fdf6ec;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px;
+  }
+
+  h1 {
+    color: #3a3a3a;
+    font-size: 28px;
+    font-weight: 900;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    color: #888;
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 22px;
+  }
+
+  /* CAPITOLI */
+  .chapter-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    justify-content: center;
+    max-width: 780px;
+    margin-bottom: 26px;
+  }
+  .ch-btn {
+    background: #e8e0f5;
+    color: #4a3a7a;
+    border: none;
+    border-radius: 24px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .ch-btn:hover { background: #d4c8f0; }
+  .ch-btn.active { background: #7c5cbf; color: white; }
+
+  /* PROGRESS */
+  .progress-wrap {
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 10px;
+    background: #e0d5f5;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #7c5cbf;
+    border-radius: 10px;
+    transition: width 0.3s;
+  }
+  .progress-text {
+    color: #7c5cbf;
+    font-size: 16px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .chapter-title {
+    color: #7c5cbf;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* CARD */
+  .card-wrap {
+    width: 100%;
+    max-width: 620px;
+    height: 340px;
+    perspective: 1000px;
+    cursor: pointer;
+    margin-bottom: 24px;
+  }
+  .card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+
+  .card-front, .card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 34px 40px;
+    text-align: center;
+  }
+
+  .card-front {
+    background: #fff8ee;
+    border: 3px solid #f5c842;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.09);
+  }
+  .card-back {
+    background: #eef6ff;
+    border: 3px solid #5ba0e0;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.09);
+    transform: rotateY(180deg);
+  }
+
+  .card-label {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .card-front .card-label { color: #c89a00; }
+  .card-back  .card-label { color: #2e7ac4; }
+
+  .card-front .card-text {
+    font-size: 22px;
+    font-weight: 800;
+    color: #2a2a2a;
+    line-height: 1.45;
+  }
+  .card-back .card-text {
+    font-size: 19px;
+    font-weight: 700;
+    color: #1a3a5c;
+    line-height: 1.6;
+  }
+
+  .card-hint {
+    position: absolute;
+    bottom: 18px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0.4;
+    color: #555;
+  }
+
+  /* BOTTONI */
+  .controls {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 30px;
+  }
+  .btn {
+    padding: 14px 32px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-prev { background: #e8e0f5; color: #4a3a7a; }
+  .btn-prev:hover { background: #d4c8f0; }
+  .btn-next { background: #7c5cbf; color: white; }
+  .btn-next:hover { background: #6447a8; }
+  .btn-shuffle { background: #fdefc5; color: #8a6a00; font-size: 15px; }
+  .btn-shuffle:hover { background: #fce196; }
+</style>
+</head>
+<body>
+
+<h1>📚 Flashcard — Teoria dei Media</h1>
+<div class="subtitle">Scegli un capitolo, clicca la carta per vedere la risposta</div>
+
+<div class="chapter-select" id="chapterSelect"></div>
+
+<div class="chapter-title" id="chapterTitle"></div>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText"></div>
+</div>
+
+<div class="card-wrap" onclick="flipCard()">
+  <div class="card-inner" id="cardInner">
+    <div class="card-front">
+      <div class="card-label">❓ Domanda</div>
+      <div class="card-text" id="cardQuestion"></div>
+      <div class="card-hint">👆 Clicca per vedere la risposta</div>
+    </div>
+    <div class="card-back">
+      <div class="card-label">✅ Risposta</div>
+      <div class="card-text" id="cardAnswer"></div>
+      <div class="card-hint">👆 Clicca per girare</div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-prev" onclick="prevCard()">← Indietro</button>
+  <button class="btn btn-shuffle" onclick="shuffleCards()">🔀 Mescola</button>
+  <button class="btn btn-next" onclick="nextCard()">Avanti →</button>
+</div>
+
+<script>
+const allCards = {
+
+"01 — Introduzione": [
+  ["Cos'è una teoria dei media?", "È un insieme di idee che ci aiuta a capire come funzionano i media, perché ci influenzano e chi li controlla."],
+  ["Cosa vuol dire la metafora della caverna di Platone?", "Usiamo i media ogni giorno senza chiederci mai cosa siano davvero. Siamo come persone in una caverna che guardano ombre senza capire da dove vengono."],
+  ["Quante famiglie di teorie presenta il libro?", "Quattro: classica, critica, discorsivista e filosofica."],
+  ["Di cosa si occupa la mediologia classica?", "Si chiede: i media cambiano il modo di pensare e di comportarsi delle persone?"],
+  ["Di cosa si occupa la mediologia critica?", "Si chiede: chi controlla i media? Li usano per manipolarci?"],
+  ["Di cosa si occupa la mediologia discorsivista?", "Si chiede: come sono fatti i testi dei media? Cosa ci vogliono far pensare?"],
+  ["Di cosa si occupa la mediologia filosofica?", "Si chiede: quando usiamo i media, che esperienza facciamo? Come cambiano il nostro modo di vedere il mondo?"],
+  ["Cos'è la teoria ipodermica?", "L'idea che i media ci influenzino come una siringa: il messaggio entra direttamente nella testa delle persone e loro lo accettano senza pensarci."],
+  ["Perché si chiama teoria del proiettile magico?", "Perché il messaggio dei media colpisce le persone come un proiettile: direttamente, senza che possano difendersi."],
+  ["Cos'è la teoria degli effetti limitati?", "Le persone non sono spugne: filtrano i messaggi dei media in base a chi sono, dove vivono, con chi stanno. I media hanno effetti, ma non su tutti allo stesso modo."],
+  ["Cos'è l'agenda setting?", "I media non ci dicono cosa pensare, ma ci dicono di cosa parlare. Se i giornali parlano solo di un argomento per settimane, tutti cominciano a pensare che sia il problema più importante."],
+  ["Chi è il gatekeeper?", "È chi decide quali notizie pubblicare e quali buttare via. Il giornalista che sceglie cosa mandare in onda è un gatekeeper."],
+  ["Cos'è la teoria della coltivazione?", "Chi guarda tantissima TV finisce per vedere il mondo come lo mostra la TV, anche se non è realistico. Per esempio, pensa che ci siano più crimini di quanti ce ne siano davvero."],
+  ["Cos'è la Spirale del silenzio?", "Se i media fanno sembrare che tutti pensino in un certo modo, chi pensa diversamente tende a stare zitto per non sentirsi escluso."],
+  ["Cos'è il prosumer?", "Una persona che non si limita a guardare o leggere: produce anche contenuti. Per esempio, chi fa video su TikTok è sia spettatore che produttore."],
+  ["Cosa significa rimediazione?", "I media si copiano a vicenda. La radio è dentro lo smartphone, il cinema è dentro Netflix. Il computer è come un contenitore che li raccoglie tutti."],
+  ["Cosa intende McLuhan con 'il medium è il messaggio'?", "Non conta solo cosa dicono i media, ma come lo dicono. La televisione cambia il mondo non per quello che trasmette, ma per come ci fa vivere l'informazione."],
+  ["Cos'è il simulacro di Baudrillard?", "È una copia della realtà che sembra più vera dell'originale. La TV ci mostra talmente tante immagini del mondo che finiamo per confondere quelle immagini con la realtà vera."],
+  ["Cos'è il determinismo tecnologico?", "L'idea che siano le macchine e le tecnologie a decidere come funziona la società. Molti studiosi la criticano: le persone e la cultura contano quanto la tecnologia."],
+],
+
+"02 — Cultura": [
+  ["Cosa dicono i Cultural Studies sulla cultura?", "La cultura non è solo roba per persone colte. È tutto quello che facciamo ogni giorno: guardare la TV, ascoltare musica, usare i social. È la vita di tutti."],
+  ["Cos'è il bracconaggio di de Certeau?", "Le persone non usano i prodotti culturali come gli viene detto. Li prendono e li usano a modo loro, come un bracconiere che entra in un bosco altrui e fa quello che vuole."],
+  ["Quali sono le 3 letture di Stuart Hall?", "1) Accetti il messaggio così com'è. 2) Lo accetti in parte ma lo cambi un po'. 3) Capisci il messaggio ma lo rifiuti completamente."],
+  ["Cos'è l'industria culturale di Adorno e Horkheimer?", "La cultura viene fabbricata in serie come le automobili. Serve a tenerci occupati e distratti, non a farci pensare."],
+  ["Cos'è la società dello spettacolo di Debord?", "Oggi non viviamo più le esperienze direttamente: le guardiamo su uno schermo. Il capitalismo ha sostituito la vita vera con le sue immagini."],
+  ["Perché Fuchs dice che noi siamo la merce?", "Quando usi i social gratis, non sei il cliente: sei il prodotto. I tuoi dati vengono venduti a chi fa pubblicità."],
+  ["Cos'è l'egemonia culturale di Gramsci?", "Il potere non ti obbliga a pensare in un certo modo. Ti fa sembrare normale e naturale quello che fa comodo a chi comanda."],
+  ["Cos'è la cultura sottile di Fausto Colombo?", "I media ci accompagnano ogni giorno in modo invisibile e ci aiutano a capire chi siamo: che musica ci piace, che valori abbiamo, a quale generazione apparteniamo."],
+  ["Cos'è la tensione creativa di Edgar Morin?", "La cultura di massa non è solo manipolazione. È anche uno spazio dove le persone sognano, si riconoscono e danno senso alla propria vita."],
+  ["Cos'è il bias degli algoritmi?", "Gli algoritmi non sono giusti e neutri: imparano i pregiudizi delle persone che li hanno programmati. Così discriminano in modo automatico e invisibile."],
+  ["Cosa sono gli impromptu publics?", "Gruppi di persone che si ritrovano online velocemente, spinte da una stessa emozione (rabbia, solidarietà), per sostenere una causa. Per esempio il movimento #metoo."],
+],
+
+"03 — Digitale": [
+  ["Cos'è il digitale?", "Il digitale trasforma tutto in numeri (0 e 1). Ma non è solo una questione tecnica: ha cambiato il modo in cui lavoriamo, ci relazioniamo e viviamo."],
+  ["Qual è la differenza tra analogico e digitale?", "Un vinile è analogico: è una traccia fisica del suono, si consuma col tempo. Un file digitale non si consuma: la millesima copia è identica alla prima. Ma perde il contatto fisico con la realtà."],
+  ["Perché i vinili sono tornati di moda?", "Perché il fatto che si consumino e abbiano imperfezioni li fa sembrare più autentici e veri rispetto a un file digitale perfetto ma freddo."],
+  ["Cos'è un meta-medium?", "Il computer non è un mezzo di comunicazione come gli altri. È un contenitore che include tutti gli altri: la radio, il cinema, i giornali. Tutto dentro un unico schermo."],
+  ["Cos'è il Web 2.0?", "La versione di internet in cui non sei solo spettatore ma puoi partecipare: commentare, condividere, creare contenuti. È il web dei social network."],
+  ["Cos'è un algoritmo?", "Un algoritmo è come un ricettario segreto: segue delle regole per decidere cosa ti mostra su Google, TikTok o Instagram. Non scegli tu: sceglie la macchina in base ai tuoi dati."],
+  ["Cos'è la bolla di filtraggio (filter bubble)?", "Gli algoritmi ti mostrano solo cose simili a quelle che hai già guardato. Così finisci per vedere solo idee che già conosci, senza mai incontrare punti di vista diversi."],
+  ["Cosa sono i big data?", "Sono quantità enormi di dati che produciamo ogni giorno usando internet. Le aziende li usano per capire cosa vogliamo e per prevedere quello che faremo."],
+  ["Cosa sono le 4 fasi del Web?", "Web 1.0: leggi soltanto. Web 2.0: leggi e scrivi. Web 3.0: il computer capisce i contenuti. Web 4.0: tutto è connesso, anche gli oggetti di casa."],
+],
+
+"04 — Effetti dei media": [
+  ["Cos'è la teoria ipodermica in parole semplici?", "L'idea che i media entrino nella testa delle persone come una siringa. Nessun filtro, nessuna resistenza. Tutti reagiamo allo stesso modo allo stesso messaggio."],
+  ["Cos'è il two-step flow?", "I messaggi dei media non arrivano direttamente a tutti. Prima arrivano ai leader d'opinione (persone di cui ci fidiamo), poi questi li spiegano agli altri nel loro gruppo."],
+  ["Cos'è l'agenda setting in parole semplici?", "I media scelgono di cosa parliamo. Se per un mese i telegiornali parlano solo di immigrazione, tutti pensiamo che sia il problema più urgente del paese."],
+  ["Cos'è la teoria della coltivazione?", "Chi guarda tanta TV si crea un'immagine del mondo basata su quello che vede in TV, anche se non corrisponde alla realtà. Per esempio: pensa che ci siano più crimini di quanti ce ne siano davvero."],
+  ["Cos'è la Spirale del silenzio?", "Se pensi di essere in minoranza su un argomento, tendi a non parlarne. I media possono far sembrare che tutti la pensino in un certo modo, silenziando le voci diverse."],
+  ["Cosa sono gli effetti a lungo termine?", "Non tutti gli effetti dei media sono immediati. Alcuni sono lenti e si accumulano nel tempo, come l'agenda setting e la coltivazione: cambiano la nostra visione del mondo poco a poco."],
+  ["Cos'è il framing?", "Il modo in cui una notizia viene presentata cambia come la percepiamo. Chiamare qualcuno 'irregolare' o 'rifugiato' cambia tutto, anche se si parla della stessa persona."],
+  ["Cos'è Cambridge Analytica?", "Una società che ha preso i dati di milioni di persone da Facebook e li ha usati per mandargli pubblicità politica personalizzata. Ha contribuito alla vittoria di Trump nel 2016 e alla Brexit."],
+  ["Perché le fake news si diffondono così in fretta?", "Perché fanno più effetto delle notizie vere: sorprendono, fanno arrabbiare, fanno paura. Le emozioni forti ci fanno condividere prima di verificare."],
+],
+
+"05 — Immagine": [
+  ["Quante cose significa la parola immagine?", "1) Una foto o un film (oggetto fisico). 2) Le immagini che vediamo nella mente (immaginazione). 3) I simboli che una cultura intera condivide (immaginario collettivo)."],
+  ["Cos'è l'immaginario collettivo?", "Sono le immagini e i simboli che tutti in una società condividiamo. Per esempio: anche chi non ha mai visto un film western sa come appare un cowboy. Ce l'abbiamo tutti in testa."],
+  ["Cosa insegna il caso della foto Afghan Girl?", "Un'immagine può diventare famosa in tutto il mondo e simboleggiare qualcosa di grande, anche senza il consenso della persona ritratta. Le immagini hanno una vita propria."],
+  ["Cos'è l'aura di Walter Benjamin?", "È quella sensazione speciale che si prova davanti a un'opera originale, come la Gioconda vera al Louvre. Con le foto e le riproduzioni, questa sensazione unica si perde."],
+  ["Cosa cambia quando un'opera d'arte si può riprodurre?", "Non è più un oggetto unico e sacro. Diventa qualcosa che tutti possono avere e vedere. Si perde l'aura ma l'arte arriva a molte più persone."],
+  ["Cos'è il punctum di Barthes?", "Il dettaglio di una fotografia che ti colpisce in modo personale e inaspettato. Non è lo stesso per tutti: ognuno viene colpito da cose diverse."],
+  ["Cos'è lo studium di Barthes?", "Il significato generale di una foto, quello che tutti capiscono. Per esempio: una foto di guerra comunica sofferenza a chiunque la veda."],
+  ["Come i media costruiscono l'immaginario collettivo?", "Ripetendo continuamente certe immagini e certi simboli. Dopo decenni di film, tutti sanno com'è un supereroe, una storia d'amore romantica, un criminale pericoloso."],
+],
+
+"06 — Narrazione": [
+  ["Qual è la differenza tra storia e discorso?", "La storia è COSA succede (i fatti). Il discorso è COME viene raccontato (l'ordine, il punto di vista, i dettagli scelti). The Last of Us ha la stessa storia nel videogioco e nella serie TV, ma il discorso è diverso."],
+  ["Cos'è la narratività?", "La qualità che fa sì che una sequenza di fatti diventi una storia. Non basta elencare gli eventi: devono collegarsi con una causa. 'È morto e poi lei è morta di dolore' è una storia. 'È morto e poi lei è morta' è solo una lista."],
+  ["Cosa ha scoperto Propp sulle fiabe?", "Che tutte le fiabe russi (e in realtà quasi tutte le storie del mondo) seguono lo stesso schema. I personaggi cambiano, ma la struttura di fondo è sempre la stessa."],
+  ["Cos'è il transmedia storytelling?", "Quando una storia si espande su più media diversi. Marvel: i film al cinema, le serie su Disney+, i fumetti, i videogiochi. Ogni mezzo aggiunge un pezzo al puzzle."],
+  ["Cosa sono i narratologi e i ludologi?", "I narratologi studiano i videogiochi come storie. I ludologi dicono che i giochi non sono storie: sono esperienze interattive con regole proprie, qualcosa di completamente diverso."],
+  ["Cos'è un adattamento?", "Quando una storia passa da un mezzo all'altro: dal libro al film, dal fumetto alla serie TV. La storia di base è la stessa, ma l'esperienza che fa lo spettatore cambia completamente."],
+  ["Come tutti siamo diventati narratori?", "Con i social raccontiamo la nostra vita ogni giorno: post, stories, reel. Costruiamo una versione di noi stessi attraverso i racconti che scegliamo di condividere."],
+],
+
+"07 — Pubblici": [
+  ["Cosa hanno scoperto i Payne Fund Studies?", "Nelle prime ricerche sul pubblico del cinema (1929-1932) si è scoperto che le persone non reagiscono tutte allo stesso modo: l'età, il sesso e la cultura fanno la differenza."],
+  ["Cos'è il paradigma degli usi e gratificazioni?", "Invece di chiedersi 'cosa ci fanno i media?', si chiede 'perché usiamo i media?' Le persone scelgono liberamente cosa guardare in base ai loro bisogni: informarsi, divertirsi, sentirsi meno soli."],
+  ["Cos'è un networked public?", "Un pubblico digitale con caratteristiche speciali: i contenuti restano per sempre, si possono copiare ovunque, si diffondono a milioni di persone e si trovano con una ricerca Google."],
+  ["Cos'è un prosumer?", "Una persona che non è solo spettatore ma crea anche contenuti. Chi fa una storia su Instagram, chi commenta un video, chi fa un meme: è sia consumatore che produttore."],
+  ["Cos'è il fandom?", "La comunità appassionatissima di fan di qualcosa (una serie, una band, un gioco) che non si limitano a seguire: creano fanfiction, fanart, discutono online, organizzano eventi."],
+  ["Perché misurare il pubblico è difficile oggi?", "Prima era semplice: quante persone guardavano la TV alle 20. Oggi una serie si guarda su RaiPlay, Netflix, smartphone, in differita. Chi è il 'pubblico'? Come si conta?"],
+  ["Cosa fa un gatekeeper digitale?", "Prima erano i giornalisti a decidere cosa leggevi. Oggi lo fa l'algoritmo di Instagram o Google: sceglie cosa ti mostrare in base ai tuoi dati. È un gatekeeper invisibile."],
+],
+
+"08 — Realtà": [
+  ["Cosa vuol dire che i media sono specchi della realtà?", "Un'idea molto diffusa nell'Ottocento: la fotografia e il cinema catturano il mondo così com'è, come specchi. Sembrava ovvio. Ma è davvero così?"],
+  ["Qual è la differenza tra approccio interpretativo e costruttivista?", "Interpretativo: la realtà esiste da sola, indipendentemente da come la descriviamo. Costruttivista: la realtà che percepiamo è sempre costruita dal linguaggio e dalla cultura."],
+  ["Cos'è il realitysmo?", "La confusione tra realtà e finzione che i media digitali hanno creato. Con i reality show, i deepfake e i filtri di Instagram non sappiamo più distinguere cosa è vero e cosa è costruito."],
+  ["Cos'è il simulacro di Baudrillard in parole semplici?", "È una copia che sembra più reale dell'originale. Alcuni eventi (la guerra del Golfo, la morte di Lady Diana) li abbiamo vissuti così tanto attraverso la TV che l'immagine mediatica ha 'sostituito' la realtà."],
+  ["Cos'è il realismo agenziale?", "L'idea più recente: media e realtà non sono due cose separate. Si costruiscono a vicenda. La realtà virtuale, per esempio, non è falsa: è un modo diverso di fare esperienza del mondo."],
+  ["Perché il video di Robert Kelly è diventato virale?", "Un professore intervistato in diretta dalla BBC viene interrotto dai suoi figli. Ci ha fatto ridere perché la realtà vera ha 'sfondato' lo schermo sfuggendo al controllo. Per una volta, la TV non costruiva la realtà."],
+],
+
+"09 — Rete": [
+  ["Come è nata Internet?", "Negli anni '60, l'esercito americano aveva bisogno di una rete di comunicazione che sopravvivesse a un attacco nucleare. La soluzione: nessun centro, tutti i nodi collegati tra loro. Questa è ARPANET, la prima internet."],
+  ["Cos'è il packet switching?", "Invece di inviare un messaggio tutto in una volta, i dati vengono divisi in tanti piccoli pezzi che viaggiano separati e si riassemblano a destinazione. Come spedire una lettera smontata pezzo per pezzo."],
+  ["Chi ha inventato il World Wide Web?", "Tim Berners-Lee, un ricercatore svizzero, alla fine degli anni '80. Ha inventato il sistema dei link: clicchi su una parola e vai su un'altra pagina. Quello è il Web."],
+  ["Cosa sono le 4 fasi del Web?", "Web 1.0: leggi soltanto. Web 2.0: puoi anche scrivere e condividere. Web 3.0: il computer capisce il significato delle parole. Web 4.0: tutto è connesso, anche il frigorifero."],
+  ["Cos'è la società in rete di Castells?", "Castells dice che oggi la società funziona come una rete: non ci sono più gerarchie rigide. Le informazioni, il potere e le relazioni si muovono attraverso connessioni flessibili."],
+  ["Cos'è il networked individualism?", "Con internet non apparteniamo più a un solo gruppo fisso (il quartiere, la parrocchia, il partito). Ognuno è al centro di una rete personalizzata di contatti diversi."],
+  ["Chi controlla Internet oggi?", "Nessuno la controlla davvero. Ma Google, Meta e poche altre grandi aziende hanno un potere enorme su cosa vediamo. I governi cercano di fare leggi, ma faticano a stare al passo."],
+],
+
+"10 — Sorveglianza": [
+  ["Cos'è la sorveglianza in parole semplici?", "Raccogliere informazioni sulle persone per controllarle o influenzarle. Non sono solo le telecamere: è anche tracciare i tuoi clic, i tuoi messaggi, i tuoi acquisti."],
+  ["Quali sono le 3 fasi della sorveglianza?", "1) Ti guardano con una telecamera. 2) Registrano i tuoi movimenti e dati. 3) Una macchina analizza i tuoi dati e prevede cosa farai."],
+  ["Cos'è il Panopticon e cosa ci insegna?", "Una prigione in cui il guardiano può vedere tutti ma nessuno sa quando viene guardato. Foucault dice che la società funziona così: se pensi di essere osservato, ti comporti bene da solo, senza bisogno di forza."],
+  ["Cos'è la società del controllo di Deleuze?", "Non siamo più rinchiusi in luoghi fisici come scuole o fabbriche. Siamo liberi di muoverci, ma ovunque andiamo lasciamo tracce digitali. Il controllo è ovunque e invisibile."],
+  ["Cos'è il capitalismo della sorveglianza?", "Google, Facebook e le altre grandi piattaforme raccolgono tutto quello che fai online e lo usano per venderti pubblicità. I tuoi comportamenti quotidiani sono la loro materia prima."],
+  ["Cos'è la selfveillance?", "Sei tu stesso a sorvegliare te stesso: quando pubblichi un selfie, scrivi dove sei, dici cosa stai facendo... stai dando spontaneamente dati su di te alle piattaforme."],
+  ["Cos'è la sorveglianza laterale?", "Ci spiamo a vicenda sui social. Controlli il profilo di un ex, guardi dove sono andati i tuoi amici, segui la vita degli altri. Siamo tutti sorveglianti e sorvegliati allo stesso tempo."],
+  ["Cos'è la sousveillance?", "Usare gli stessi strumenti di sorveglianza contro chi ha il potere. Per esempio: filmare la polizia durante un intervento con lo smartphone per documentare eventuali abusi."],
+  ["Cos'è l'offuscamento?", "Nascondersi dalla sorveglianza: usare una VPN, dare dati falsi, usare nomi diversi online. L'obiettivo è rendere i propri dati inutili per chi ti vuole tracciare."],
+],
+
+"11 — Arte e media": [
+  ["Qual è la domanda centrale del capitolo?", "Quando tutto può essere copiato all'infinito, cosa rimane di unico e originale nell'arte?"],
+  ["Cos'è l'aura di Benjamin in parole semplici?", "È quella sensazione speciale che provi davanti a un'opera originale. La Gioconda vera al Louvre ti trasmette qualcosa che la stampa appesa in casa non trasmette. Con le riproduzioni, quella sensazione si perde."],
+  ["Cosa cambia quando l'arte si può riprodurre?", "L'opera perde la sua unicità (l'aura) ma la guadagna in accessibilità: milioni di persone possono vederla. Non è più un oggetto sacro: diventa un messaggio per tutti."],
+  ["Cos'è un NFT?", "Un certificato digitale che dice 'questa versione di questo file digitale è ufficialmente tua'. Serve a ricreare artificialmente il senso di unicità in un mondo dove tutto si copia."],
+  ["Cos'è il ready-made di Duchamp?", "Duchamp ha preso un orinatoio normale, lo ha firmato e l'ha messo in un museo chiamandolo arte. Voleva provocare: l'arte non è nella forma dell'oggetto, ma nel gesto di presentarla come tale."],
+  ["Cos'è la net art?", "Arte che usa internet come materiale, non solo come mezzo di diffusione. Siti web interattivi, performance online, virus artistici. Internet non è solo dove la mostri: è quello di cui è fatta."],
+  ["Come i big data stanno cambiando la storia dell'arte?", "Gli algoritmi possono analizzare migliaia di dipinti in pochi secondi, trovare connessioni invisibili, datare opere. È uno strumento potente, ma rischia di ridurre l'arte a statistiche."],
+],
+
+"12 — Informazione": [
+  ["Perché è difficile definire 'informazione'?", "Sembra una parola semplice ma non lo è. Negli anni '80 gli studiosi avevano trovato quasi 400 definizioni diverse. Usiamo la parola ogni giorno senza sapere davvero cosa significa."],
+  ["Cosa sono le 3 ondate di Toffler?", "1) Rivoluzione agricola: la terra è il bene più prezioso. 2) Rivoluzione industriale: le fabbriche. 3) Rivoluzione dell'informazione (oggi): il bene più prezioso è l'informazione."],
+  ["Qual è la differenza tra informazione e conoscenza?", "Puoi avere mille informazioni e non capire niente. La conoscenza è saper usare le informazioni, collegarle e dare loro un senso."],
+  ["Cosa erano gli specchi della paura?", "Opuscoli del 1600 che raccontavano delitti e disastri in modo esageratissimo per fare paura e vendere di più. Sono identici alle notizie più cliccate di oggi. Il clickbait non è una novità."],
+  ["Cos'è il citizen journalism?", "Il giornalismo fatto da persone comuni con lo smartphone. Può essere utilissimo (testimoniare eventi in diretta) ma anche pericoloso (foto e video falsi, notizie non verificate)."],
+  ["Cos'è il gatewatching?", "Invece di creare notizie, si controllano i media professionali e si segnala cosa stanno ignorando o sbagliando. È quello che fanno i fact-checker e i blog critici."],
+  ["Cos'è l'infotainment?", "La mescolanza di informazione e intrattenimento. Le notizie vengono presentate come spettacolo per tenerti incollato allo schermo. Informare e divertire si confondono."],
+  ["Cosa ci insegna il caso PlayStation 5?", "Nel 2020, il lancio della PS5 ha ricevuto 26 volte più copertura mediatica di 10 crisi umanitarie messe insieme. I media parlano di ciò che fa cliccare, non di ciò che è più importante."],
+],
+
+"13 — Memoria": [
+  ["Cos'è la memoria collettiva secondo Halbwachs?", "I ricordi non sono mai solo nostri. Ricordiamo attraverso il linguaggio che ci hanno insegnato, i valori che ci hanno trasmesso, le storie condivise nella nostra comunità. Non ricordiamo mai da soli."],
+  ["Cos'è l'atlante Mnemosyne di Warburg?", "Un grande progetto in cui Warburg raccoglieva immagini di epoche diversissime per mostrare che certi gesti e simboli si ripetono nella storia dell'arte attraverso i secoli."],
+  ["Cosa sono le mediated memories?", "Media e memoria si costruiscono a vicenda. La fotografia di una festa non cattura solo il ricordo: lo trasforma, lo 'ufficializza'. I media decidono cosa ricordiamo e come."],
+  ["Cos'è una flash-bulb memory?", "Il ricordo vivissimo del momento in cui hai saputo di qualcosa di scioccante: dove eri, cosa stavi facendo, che ora era. Molti ricordano perfettamente dove erano durante l'11 settembre."],
+  ["Perché la Shoah è un esempio di memoria collettiva?", "Attraverso film, libri, documentari e musei, il ricordo dell'Olocausto è stato trasmesso anche a chi non lo ha vissuto. È il caso più studiato di come i media tramandano un trauma collettivo."],
+  ["Cos'è la memoria connettiva?", "Con internet, la memoria collettiva è sempre attiva e connessa. Un trauma (una strage, un disastro) viene condiviso in tempo reale da milioni di persone in tutto il mondo."],
+  ["Cos'è la storicizzazione immediata?", "Oggi tutto diventa subito 'storico'. I social ci spingono a fotografare e postare ogni momento come se fosse già passato. Il presente vuole già essere ricordato mentre sta accadendo."],
+  ["Cos'è la nostalgia analogica?", "Il desiderio dei vinili, delle cassette, delle Polaroid. Non è solo sentimentalismo: è una reazione alla velocità e alla perfezione fredda del digitale. Vogliamo qualcosa che sembri vero e fatto a mano."],
+  ["Cos'è il vintage e come è diverso dalla nostalgia?", "La nostalgia è rimpiangere qualcosa che hai vissuto. Il vintage è usare lo stile del passato in modo creativo e giocoso, anche senza averlo vissuto. I filtri 'analogici' su Instagram sono vintage, non nostalgia."],
+  ["Cos'è l'archeologia dei media?", "Una disciplina che studia le tecnologie del passato che abbiamo dimenticato (il telegrafo, il fonografo) per capire meglio quelle di oggi. Studiare il passato dei media ci aiuta a capire il presente."],
+]
+
+};
+
+const chapters = Object.keys(allCards);
+let currentChapter = 0, currentDeck = [], currentIndex = 0, isFlipped = false;
+
+function buildChapterButtons() {
+  const wrap = document.getElementById('chapterSelect');
+  chapters.forEach((ch, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ch-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = ch;
+    btn.onclick = () => selectChapter(i);
+    wrap.appendChild(btn);
+  });
+}
+
+function selectChapter(i) {
+  currentChapter = i;
+  document.querySelectorAll('.ch-btn').forEach((b, j) => b.classList.toggle('active', j === i));
+  currentDeck = [...allCards[chapters[i]]];
+  currentIndex = 0; isFlipped = false; showCard();
+}
+
+function showCard() {
+  const card = currentDeck[currentIndex];
+  document.getElementById('cardQuestion').textContent = card[0];
+  document.getElementById('cardAnswer').textContent = card[1];
+  document.getElementById('chapterTitle').textContent = chapters[currentChapter];
+  const pct = Math.round(((currentIndex + 1) / currentDeck.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = (currentIndex + 1) + ' / ' + currentDeck.length;
+  isFlipped = false;
+  document.getElementById('cardInner').classList.remove('flipped');
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('cardInner').classList.toggle('flipped', isFlipped);
+}
+function nextCard() {
+  currentIndex = (currentIndex < currentDeck.length - 1) ? currentIndex + 1 : 0;
+  showCard();
+}
+function prevCard() {
+  currentIndex = (currentIndex > 0) ? currentIndex - 1 : currentDeck.length - 1;
+  showCard();
+}
+function shuffleCards() {
+  for (let i = currentDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [currentDeck[i], currentDeck[j]] = [currentDeck[j], currentDeck[i]];
+  }
+  currentIndex = 0; showCard();
+}
+
+buildChapterButtons();
+selectChapter(0);
+</script>
+</body>
+</html>
